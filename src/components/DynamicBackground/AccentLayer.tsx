@@ -83,6 +83,8 @@ export default function AccentLayer() {
     return 10;
   }, []);
 
+  const drawRef = useRef<() => void>(() => {});
+
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -226,8 +228,12 @@ export default function AccentLayer() {
     }
 
     ctx.restore();
-    rafRef.current = requestAnimationFrame(draw);
+    rafRef.current = requestAnimationFrame(() => drawRef.current());
   }, []);
+
+  useEffect(() => {
+    drawRef.current = draw;
+  }, [draw]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

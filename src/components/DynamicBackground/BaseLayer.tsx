@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect } from 'react';
 
 const GDG_COLORS = ['#1A73E8', '#EA4335', '#FBBC04', '#34A853'];
 const DOT_COLOR = '#D1D5DB';
@@ -15,71 +15,71 @@ export default function BaseLayer() {
   const rafRef = useRef<number>(0);
   const reducedMotionRef = useRef(false);
 
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const { width, height } = canvas;
-    const mx = mouseRef.current.x;
-    const my = mouseRef.current.y;
-
-    ctx.clearRect(0, 0, width, height);
-
-    const cols = Math.ceil(width / GAP);
-    const rows = Math.ceil(height / GAP);
-    const offsetX = (width - (cols - 1) * GAP) / 2;
-    const offsetY = (height - (rows - 1) * GAP) / 2;
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = offsetX + c * GAP;
-        const y = offsetY + r * GAP;
-
-        if (reducedMotionRef.current) {
-          ctx.beginPath();
-          ctx.arc(x, y, DOT_SIZE, 0, Math.PI * 2);
-          ctx.fillStyle = DOT_COLOR;
-          ctx.fill();
-          continue;
-        }
-
-        const dx = x - mx;
-        const dy = y - my;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < INTERACTION_RADIUS) {
-          const t = 1 - dist / INTERACTION_RADIUS;
-          // Pick GDG color based on quadrant of dot relative to cursor
-          const quadrant =
-            dx >= 0 && dy < 0 ? 0 :
-            dx < 0 && dy < 0 ? 1 :
-            dx < 0 && dy >= 0 ? 2 : 3;
-          const glowColor = GDG_COLORS[quadrant];
-          const size = DOT_SIZE + (GLOW_DOT_SIZE - DOT_SIZE) * t;
-
-          ctx.beginPath();
-          ctx.arc(x, y, size, 0, Math.PI * 2);
-          ctx.fillStyle = glowColor;
-          ctx.globalAlpha = 0.3 + 0.7 * t;
-          ctx.fill();
-          ctx.globalAlpha = 1;
-        } else {
-          ctx.beginPath();
-          ctx.arc(x, y, DOT_SIZE, 0, Math.PI * 2);
-          ctx.fillStyle = DOT_COLOR;
-          ctx.fill();
-        }
-      }
-    }
-
-    rafRef.current = requestAnimationFrame(draw);
-  }, []);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
+    const draw = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+      const mx = mouseRef.current.x;
+      const my = mouseRef.current.y;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const cols = Math.ceil(width / GAP);
+      const rows = Math.ceil(height / GAP);
+      const offsetX = (width - (cols - 1) * GAP) / 2;
+      const offsetY = (height - (rows - 1) * GAP) / 2;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = offsetX + c * GAP;
+          const y = offsetY + r * GAP;
+
+          if (reducedMotionRef.current) {
+            ctx.beginPath();
+            ctx.arc(x, y, DOT_SIZE, 0, Math.PI * 2);
+            ctx.fillStyle = DOT_COLOR;
+            ctx.fill();
+            continue;
+          }
+
+          const dx = x - mx;
+          const dy = y - my;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < INTERACTION_RADIUS) {
+            const t = 1 - dist / INTERACTION_RADIUS;
+            // Pick GDG color based on quadrant of dot relative to cursor
+            const quadrant =
+              dx >= 0 && dy < 0 ? 0 :
+              dx < 0 && dy < 0 ? 1 :
+              dx < 0 && dy >= 0 ? 2 : 3;
+            const glowColor = GDG_COLORS[quadrant];
+            const size = DOT_SIZE + (GLOW_DOT_SIZE - DOT_SIZE) * t;
+
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fillStyle = glowColor;
+            ctx.globalAlpha = 0.3 + 0.7 * t;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.beginPath();
+            ctx.arc(x, y, DOT_SIZE, 0, Math.PI * 2);
+            ctx.fillStyle = DOT_COLOR;
+            ctx.fill();
+          }
+        }
+      }
+
+      rafRef.current = requestAnimationFrame(draw);
+    };
 
     // Check reduced motion preference
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -97,7 +97,7 @@ export default function BaseLayer() {
       canvas.style.width = window.innerWidth + 'px';
       canvas.style.height = window.innerHeight + 'px';
       const ctx = canvas.getContext('2d');
-      if (ctx) ctx.scale(dpr, dpr);
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener('resize', resize);
@@ -139,7 +139,7 @@ export default function BaseLayer() {
       window.removeEventListener('touchend', onTouchEnd);
       motionQuery.removeEventListener('change', onMotionChange);
     };
-  }, [draw]);
+  }, []);
 
   return (
     <canvas

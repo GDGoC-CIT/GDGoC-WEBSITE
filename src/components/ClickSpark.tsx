@@ -45,6 +45,8 @@ export default function ClickSpark({
   const isAnimatingRef = useRef(false);
   const colorIndexRef = useRef(0);
 
+  const animateRef = useRef<() => void>(() => {});
+
   const animate = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -88,12 +90,16 @@ export default function ClickSpark({
     ctx.restore();
 
     if (alive > 0) {
-      rafRef.current = requestAnimationFrame(animate);
+      rafRef.current = requestAnimationFrame(() => animateRef.current());
     } else {
       isAnimatingRef.current = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
   }, [sparkRadius]);
+
+  useEffect(() => {
+    animateRef.current = animate;
+  }, [animate]);
 
   const handleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const wrapper = wrapperRef.current;

@@ -42,7 +42,7 @@ function SignInContent() {
   }, [loginWithGoogleToken]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Decorative Brand Top Banner */}
       <div className="absolute top-0 left-0 right-0 h-1.5 flex">
         <div className="flex-1 bg-gdg-blue" />
@@ -106,7 +106,7 @@ function SignInContent() {
 export default function SignInPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="w-10 h-10 border-4 border-gdg-blue border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-gray-500 font-semibold text-xs uppercase tracking-wider">Preparing sign-in console...</p>

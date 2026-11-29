@@ -41,8 +41,8 @@ export default function FadeContent({
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      setIsVisible(true);
-      return;
+      const immediateTimer = setTimeout(() => setIsVisible(true), 0);
+      return () => clearTimeout(immediateTimer);
     }
 
     // Safety: force visible after 3s no matter what

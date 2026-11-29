@@ -22,7 +22,6 @@ interface BorderBeamProps {
  */
 export default function BorderBeam({
   duration = 6,
-  size = 200,
   colorFrom = '#1A73E8',
   colorTo = '#34A853',
   className = '',

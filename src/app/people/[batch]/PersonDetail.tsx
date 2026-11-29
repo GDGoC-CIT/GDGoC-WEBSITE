@@ -176,7 +176,7 @@ export default function PersonDetail({ memberIdOverride, batchSlugOverride, onBa
   );
 
   if (!person) return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: '#F8F9FA' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'transparent' }}>
       <Header />
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 40 }}>
         <div style={{ background: '#FEE8E6', border: '1px solid #FADAD7', borderRadius: 16, padding: '24px 32px', textAlign: 'center', maxWidth: 360, marginBottom: 24 }}>
@@ -205,7 +205,7 @@ export default function PersonDetail({ memberIdOverride, batchSlugOverride, onBa
   const chipColor = googleColors[person.name.length % 4];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: '#F8F9FA', position: 'relative', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'transparent', position: 'relative', overflow: 'hidden' }}>
       <Header />
 
       {/* Animated Background */}
