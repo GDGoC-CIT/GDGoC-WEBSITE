@@ -512,6 +512,11 @@ export default function EventsPage() {
                           <span className="bg-white/15 backdrop-blur-sm text-white/90 px-3 py-0.5 rounded-full text-xs font-bold capitalize border border-white/20">
                             {evt.type.replace('_', ' ')}
                           </span>
+                          {evt.scope && (
+                            <span className="bg-white/20 backdrop-blur-sm text-white px-3 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border border-white/25">
+                              {evt.scope === 'inter' ? 'Inter-College' : 'Intra-College'}
+                            </span>
+                          )}
                         </div>
 
                         {/* Event Title */}
@@ -796,9 +801,20 @@ export default function EventsPage() {
                     <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.15),transparent_60%)]" />
                     
                     <div className="flex justify-between items-start z-10">
-                      <span className="bg-white/95 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-gray-800 shadow-sm">
-                        {event.type.replace('_', ' ')}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="bg-white/95 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-gray-800 shadow-sm">
+                          {event.type.replace('_', ' ')}
+                        </span>
+                        {event.scope && (
+                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow-sm backdrop-blur-md ${
+                            event.scope === 'inter'
+                              ? 'bg-emerald-50/95 text-emerald-700'
+                              : 'bg-blue-50/95 text-gdg-blue'
+                          }`}>
+                            {event.scope === 'inter' ? 'Inter' : 'Intra'}
+                          </span>
+                        )}
+                      </div>
 
                       <div className="flex items-center gap-2">
                         <button
@@ -817,7 +833,7 @@ export default function EventsPage() {
                         ) : (
                           <span className="bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-semibold text-white flex items-center">
                             <Tag className="w-3 h-3 mr-1 text-white/80" />
-                            In-Person
+                            {event.mode === 'online' ? 'Online' : 'In-Person'}
                           </span>
                         )}
                       </div>

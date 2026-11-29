@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
   Calendar, Plus, Edit2, Trash2, CheckSquare, Settings, 
-  MapPin, Eye, Loader, CheckCircle2, ChevronRight, FileText, QrCode 
+  MapPin, Eye, Loader, CheckCircle2, ChevronRight, FileText, QrCode, AlertCircle, X
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -25,11 +25,16 @@ export default function ManageEventsPage() {
   // Form Panel Toggle
   const [formOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveFeedback, setSaveFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Form Field States
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [type, setType] = useState<Event['type']>('workshop');
+  const [scope, setScope] = useState<'inter' | 'intra'>('intra');
+  const [mode, setMode] = useState<'offline' | 'online'>('offline');
+  const [eventUrl, setEventUrl] = useState('');
   const [date, setDate] = useState('');
   const [location, setLocation] = useState('');
   const [speakerName, setSpeakerName] = useState('');
@@ -65,6 +70,9 @@ export default function ManageEventsPage() {
     setTitle('');
     setDescription('');
     setType('workshop');
+    setScope('intra');
+    setMode('offline');
+    setEventUrl('');
     setDate('');
     setLocation('');
     setSpeakerName('');
@@ -79,6 +87,9 @@ export default function ManageEventsPage() {
     setTitle(event.title);
     setDescription(event.description || '');
     setType(event.type);
+    setScope(event.scope || 'intra');
+    setMode(event.mode || 'offline');
+    setEventUrl(event.event_url || '');
     
     // Format date for datetime-local input (YYYY-MM-DDTHH:MM)
     const formattedDate = new Date(event.date).toISOString().slice(0, 16);
@@ -94,12 +105,18 @@ export default function ManageEventsPage() {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !date) return;
+    if (!title.trim() || !date || isSaving) return;
+
+    setIsSaving(true);
+    setSaveFeedback(null);
 
     const eventPayload = {
       title,
       description,
       type,
+      scope,
+      mode,
+      event_url: mode === 'online' && eventUrl.trim() ? eventUrl.trim() : undefined,
       date: new Date(date).toISOString(),
       location,
       speaker_name: speakerName || undefined,
@@ -114,10 +131,12 @@ export default function ManageEventsPage() {
         // Edit existing
         const updated = await db.updateEvent(editingEvent.id, eventPayload);
         setEvents(events.map(ev => ev.id === editingEvent.id ? updated : ev));
+        setSaveFeedback({ type: 'success', message: `Saved changes to "${updated.title}".` });
       } else {
         // Create new
         const created = await db.createEvent(eventPayload);
         setEvents([...events, created]);
+        setSaveFeedback({ type: 'success', message: `Created "${created.title}" successfully.` });
         
         // Trigger success sound/confetti
         confetti({
@@ -130,6 +149,9 @@ export default function ManageEventsPage() {
       setFormOpen(false);
     } catch (err) {
       console.error("Failed to save event:", err);
+      setSaveFeedback({ type: 'error', message: 'Failed to save event. Please check your inputs and try again.' });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -184,6 +206,35 @@ export default function ManageEventsPage() {
           </button>
         </div>
 
+        {/* Save / Error Acknowledgment Banner */}
+        {saveFeedback && (
+          <div
+            role="status"
+            className={`mb-6 px-4 py-3 rounded-2xl border flex items-center justify-between gap-3 text-xs font-semibold shadow-sm ${
+              saveFeedback.type === 'success'
+                ? 'bg-green-50 border-green-200 text-gdg-green'
+                : 'bg-red-50 border-red-200 text-gdg-red'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {saveFeedback.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{saveFeedback.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSaveFeedback(null)}
+              aria-label="Dismiss notification"
+              className="p-1 rounded-full hover:bg-black/5 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Form Panel Container */}
         {formOpen && (
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-150 p-6 sm:p-8 shadow-md mb-8 animate-fadeIn">
@@ -192,7 +243,7 @@ export default function ManageEventsPage() {
             </h3>
             
             <form onSubmit={handleFormSubmit} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block font-bold text-gray-450 uppercase mb-1">Event Title</label>
                   <input
@@ -218,6 +269,42 @@ export default function ManageEventsPage() {
                     <option value="talk">Tech Talk</option>
                     <option value="other">Other Event</option>
                   </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-gray-450 uppercase mb-1">Event Scope</label>
+                  <div
+                    role="radiogroup"
+                    aria-label="Event Scope"
+                    className="grid grid-cols-2 gap-1.5 p-1 bg-gray-100 rounded-xl border border-gray-200"
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={scope === 'intra'}
+                      onClick={() => setScope('intra')}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        scope === 'intra'
+                          ? 'bg-gdg-blue text-white shadow-sm'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Intra-College
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={scope === 'inter'}
+                      onClick={() => setScope('inter')}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        scope === 'inter'
+                          ? 'bg-gdg-green text-white shadow-sm'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Inter-College
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -245,12 +332,14 @@ export default function ManageEventsPage() {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-450 uppercase mb-1">Location / Hall</label>
+                  <label className="block font-bold text-gray-450 uppercase mb-1">
+                    {mode === 'online' ? 'Platform / Location' : 'Location / Hall'}
+                  </label>
                   <input
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="e.g. Block 3 Seminar Room"
+                    placeholder={mode === 'online' ? 'e.g. Online / Google Meet' : 'e.g. Block 3 Seminar Room'}
                     className="w-full px-3 py-2 border border-gray-250 rounded-xl focus:outline-none focus:border-gdg-blue text-xs text-gray-750"
                   />
                 </div>
@@ -264,6 +353,60 @@ export default function ManageEventsPage() {
                     className="w-full px-3 py-2 border border-gray-250 rounded-xl focus:outline-none focus:border-gdg-blue text-xs text-gray-750"
                   />
                 </div>
+              </div>
+
+              {/* Event Mode & Conditional Online Website URL */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <div>
+                  <label className="block font-bold text-gray-450 uppercase mb-1">Event Mode</label>
+                  <div
+                    role="radiogroup"
+                    aria-label="Event Mode"
+                    className="grid grid-cols-2 gap-1.5 p-1 bg-gray-100 rounded-xl border border-gray-200"
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={mode === 'offline'}
+                      onClick={() => setMode('offline')}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        mode === 'offline'
+                          ? 'bg-gdg-blue text-white shadow-sm'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Offline (In-Person)
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={mode === 'online'}
+                      onClick={() => setMode('online')}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        mode === 'online'
+                          ? 'bg-gdg-green text-white shadow-sm'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Online
+                    </button>
+                  </div>
+                </div>
+
+                {mode === 'online' && (
+                  <div>
+                    <label className="block font-bold text-gray-450 uppercase mb-1">
+                      Online Event Website / Form Link
+                    </label>
+                    <input
+                      type="url"
+                      value={eventUrl}
+                      onChange={(e) => setEventUrl(e.target.value)}
+                      placeholder="https://gdg-cit-study-jam-2026.netlify.app/"
+                      className="w-full px-3 py-2 border border-gray-250 rounded-xl focus:outline-none focus:border-gdg-blue text-xs text-gray-750"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -313,9 +456,11 @@ export default function ManageEventsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-gdg-blue hover:bg-blue-700 text-white rounded-full font-bold elevation-1 cursor-pointer"
+                  disabled={isSaving}
+                  className="px-6 py-2 bg-gdg-blue hover:bg-blue-700 disabled:opacity-60 text-white rounded-full font-bold elevation-1 cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  Save Specification
+                  {isSaving && <Loader className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{isSaving ? 'Saving...' : 'Save Specification'}</span>
                 </button>
               </div>
             </form>
@@ -354,14 +499,25 @@ export default function ManageEventsPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 uppercase font-bold tracking-wider text-[9px]">
-                        <span className={`px-2 py-0.5 rounded ${
-                          event.type === 'study_jam' ? 'bg-yellow-50 text-gdg-yellow border border-yellow-200' :
-                          event.type === 'workshop' ? 'bg-blue-50 text-gdg-blue border border-blue-200' :
-                          event.type === 'hackathon' ? 'bg-red-50 text-gdg-red border border-red-200' :
-                          'bg-green-50 text-gdg-green border border-green-200'
-                        }`}>
-                          {event.type.replace('_', ' ')}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`px-2 py-0.5 rounded ${
+                            event.type === 'study_jam' ? 'bg-yellow-50 text-gdg-yellow border border-yellow-200' :
+                            event.type === 'workshop' ? 'bg-blue-50 text-gdg-blue border border-blue-200' :
+                            event.type === 'hackathon' ? 'bg-red-50 text-gdg-red border border-red-200' :
+                            'bg-green-50 text-gdg-green border border-green-200'
+                          }`}>
+                            {event.type.replace('_', ' ')}
+                          </span>
+                          {event.scope && (
+                            <span className={`px-2 py-0.5 rounded ${
+                              event.scope === 'inter'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-blue-50 text-gdg-blue border border-blue-200'
+                            }`}>
+                              {event.scope}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="px-6 py-4 font-extrabold text-gray-800 text-center sm:text-left">
                         {rsvpsCount} / {event.max_capacity || '∞'}

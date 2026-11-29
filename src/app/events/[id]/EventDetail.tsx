@@ -202,19 +202,31 @@ export default function EventDetailPage() {
             <div className="absolute top-1/2 right-1/4 w-32 h-32 bg-white/5 rounded-full blur-2xl pointer-events-none" />
             <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
               <div>
-                <span className="bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-white border border-white/25 inline-flex items-center gap-1.5">
-                  {isPast ? (
-                    <>
-                      <FolderArchive className="w-3.5 h-3.5 text-white" />
-                      <span>Event Recap &bull; Concluded</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3 h-3" />
-                      <span>{event.type.replace('_', ' ')}</span>
-                    </>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-white border border-white/25 inline-flex items-center gap-1.5">
+                    {isPast ? (
+                      <>
+                        <FolderArchive className="w-3.5 h-3.5 text-white" />
+                        <span>Event Recap &bull; Concluded</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3 h-3" />
+                        <span>{event.type.replace('_', ' ')}</span>
+                      </>
+                    )}
+                  </span>
+                  {event.scope && (
+                    <span className="bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-white border border-white/25">
+                      {event.scope === 'inter' ? 'Inter-College' : 'Intra-College'}
+                    </span>
                   )}
-                </span>
+                  {event.mode === 'online' && (
+                    <span className="bg-emerald-500/30 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-white border border-white/30">
+                      Online Event
+                    </span>
+                  )}
+                </div>
                 <h1 className="text-3xl sm:text-5xl font-extrabold mt-4 leading-tight tracking-tight font-display text-white drop-shadow-sm">
                   {event.title}
                 </h1>
@@ -302,18 +314,32 @@ export default function EventDetailPage() {
               <div className="p-4 bg-red-50/50 rounded-xl border border-red-100/80">
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
                   <MapPin className="w-4 h-4 text-gdg-red" />
-                  Venue
+                  {event.mode === 'online' ? 'Online Venue & Portal' : 'Venue'}
                 </h3>
-                <p className="text-sm font-bold text-gray-800 mt-2">{event.location}</p>
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center text-xs font-bold text-gdg-blue hover:underline mt-1.5"
-                >
-                  Locate on Google Maps
-                  <ExternalLink className="w-3 h-3 ml-1" />
-                </a>
+                <p className="text-sm font-bold text-gray-800 mt-2">
+                  {event.location || (event.mode === 'online' ? 'Online Event' : 'TBA')}
+                </p>
+                {event.mode === 'online' && event.event_url ? (
+                  <a
+                    href={event.event_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-xs font-bold text-gdg-blue hover:underline mt-1.5 break-all"
+                  >
+                    Visit Event Website
+                    <ExternalLink className="w-3 h-3 ml-1 shrink-0" />
+                  </a>
+                ) : (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-xs font-bold text-gdg-blue hover:underline mt-1.5"
+                  >
+                    Locate on Google Maps
+                    <ExternalLink className="w-3 h-3 ml-1" />
+                  </a>
+                )}
               </div>
             </div>
 

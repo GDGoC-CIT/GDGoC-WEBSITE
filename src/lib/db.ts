@@ -15,6 +15,9 @@ export interface Event {
   title: string;
   description: string;
   type: 'workshop' | 'talk' | 'hackathon' | 'study_jam' | 'other';
+  scope?: 'inter' | 'intra';
+  mode?: 'offline' | 'online';
+  event_url?: string;
   cloudinary_public_id?: string;
   date: string;
   location: string;
@@ -850,7 +853,7 @@ class DatabaseService {
 
   async createEvent(event: Omit<Event, 'id' | 'created_at'>): Promise<Event> {
     this.clearCache('events');
-    if (this.isMock) {
+    const createLocal = async (): Promise<Event> => {
       const events = await this.getEvents();
       const newEvent: Event = {
         ...event,
@@ -859,27 +862,47 @@ class DatabaseService {
       };
       events.push(newEvent);
       localStorage.setItem('gdg_events', JSON.stringify(events));
+      this.clearCache('events');
       return newEvent;
+    };
+
+    if (this.isMock) {
+      return createLocal();
     }
-    const { data, error } = await supabase!.from('events').insert([event]).select().single();
-    if (error) throw error;
-    return data;
+    try {
+      const { data, error } = await supabase!.from('events').insert([event]).select().single();
+      if (error) throw error;
+      return data;
+    } catch (err) {
+      console.warn('Supabase createEvent failed, falling back to LocalStorage:', err);
+      return createLocal();
+    }
   }
 
   async updateEvent(id: string, updates: Partial<Event>): Promise<Event> {
     this.clearCache('events');
-    if (this.isMock) {
+    const updateLocal = async (): Promise<Event> => {
       const events = await this.getEvents();
       const index = events.findIndex(e => e.id === id);
       if (index === -1) throw new Error('Event not found');
       const updated = { ...events[index], ...updates };
       events[index] = updated;
       localStorage.setItem('gdg_events', JSON.stringify(events));
+      this.clearCache('events');
       return updated;
+    };
+
+    if (this.isMock) {
+      return updateLocal();
     }
-    const { data, error } = await supabase!.from('events').update(updates).eq('id', id).select().single();
-    if (error) throw error;
-    return data;
+    try {
+      const { data, error } = await supabase!.from('events').update(updates).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    } catch (err) {
+      console.warn('Supabase updateEvent failed, falling back to LocalStorage:', err);
+      return updateLocal();
+    }
   }
 
   async deleteEvent(id: string): Promise<void> {
@@ -929,9 +952,15 @@ class DatabaseService {
       const rsvps = await this.getRSVPs();
       result = rsvps.filter(r => r.event_id === eventId);
     } else {
-      const { data, error } = await supabase!.from('rsvps').select('*').eq('event_id', eventId);
-      if (error) throw error;
-      result = data || [];
+      try {
+        const { data, error } = await supabase!.from('rsvps').select('*').eq('event_id', eventId);
+        if (error) throw error;
+        result = data || [];
+      } catch (err) {
+        console.warn('Supabase getRSVPsForEvent failed, falling back to LocalStorage:', err);
+        const rsvps = await this.getRSVPs();
+        result = rsvps.filter(r => r.event_id === eventId);
+      }
     }
     this.setCache(cacheKey, result);
     return result;

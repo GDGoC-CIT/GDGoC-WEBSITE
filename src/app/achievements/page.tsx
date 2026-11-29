@@ -1,10 +1,156 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { db, Achievement } from '@/lib/db';
-import { Award, Trophy, Bookmark, Sparkles, Filter, ExternalLink, Calendar } from 'lucide-react';
+import { Award, Trophy, Bookmark, Sparkles, Filter, ExternalLink } from 'lucide-react';
+
+const GDG_NODE_COLORS = [
+  { border: 'border-gdg-blue', dot: 'bg-gdg-blue' },
+  { border: 'border-gdg-red', dot: 'bg-gdg-red' },
+  { border: 'border-gdg-yellow', dot: 'bg-gdg-yellow' },
+  { border: 'border-gdg-green', dot: 'bg-gdg-green' },
+];
+
+function TimelineItem({
+  ach,
+  index,
+  getCategoryColor,
+  getCategoryIcon,
+}: {
+  ach: Achievement;
+  index: number;
+  getCategoryColor: (cat: string) => string;
+  getCategoryIcon: (cat: string) => React.ComponentType<{ className?: string }>;
+}) {
+  const itemRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
+    const el = itemRef.current;
+    if (!el) return;
+
+    // Only animate items that start below the initial viewport
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95) {
+      setIsVisible(true);
+      return;
+    }
+
+    setIsVisible(false);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const IconComp = getCategoryIcon(ach.category);
+  const isLeft = index % 2 === 0;
+  const nodeColor = GDG_NODE_COLORS[index % GDG_NODE_COLORS.length];
+
+  return (
+    <div
+      ref={itemRef}
+      className={`relative flex items-center transition-all duration-500 ease-out ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+      }`}
+    >
+      {/* Milestone Node anchored directly to the timeline axis */}
+      <div
+        aria-hidden="true"
+        className={`absolute left-4 md:left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-white border-[3px] ${nodeColor.border} flex items-center justify-center shadow-sm z-10`}
+      >
+        <div className={`w-1.5 h-1.5 rounded-full ${nodeColor.dot}`} />
+      </div>
+
+      {/* Horizontal Connector extending from milestone node to card */}
+      <div
+        aria-hidden="true"
+        className={`absolute top-1/2 -translate-y-1/2 h-0.5 bg-gray-200 left-4 w-6 ${
+          isLeft ? 'md:left-auto md:right-1/2 md:w-8' : 'md:left-1/2 md:w-8'
+        }`}
+      />
+
+      {/* Achievement Card */}
+      <div
+        className={`w-full pl-10 md:pl-0 md:w-[calc(50%-2rem)] ${
+          isLeft ? 'md:mr-auto' : 'md:ml-auto'
+        }`}
+      >
+        <article className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-150 p-6 shadow-sm hover:elevation-2 transition-material">
+          <div className="mb-3">
+            <span className="inline-block bg-blue-50 border border-blue-200 text-gdg-blue text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
+              {ach.year} Milestone
+            </span>
+            <h3 className="text-lg font-bold text-gray-900 tracking-tight leading-snug">
+              {ach.title}
+            </h3>
+          </div>
+
+          <p className="text-xs text-gray-600 leading-relaxed mb-4">
+            {ach.description}
+          </p>
+
+          {ach.student_names && ach.student_names.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mb-4">
+              {ach.student_names.map((name, i) => (
+                <span
+                  key={i}
+                  className="bg-gray-150 px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-gray-600"
+                >
+                  {name}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+            <span
+              className={`inline-flex items-center border px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${getCategoryColor(
+                ach.category
+              )}`}
+            >
+              <IconComp className="w-3 h-3 mr-1" />
+              {ach.category}
+            </span>
+
+            {ach.external_url && (
+              <a
+                href={ach.external_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center text-xs font-bold text-gdg-blue hover:underline"
+              >
+                Verify Project
+                <ExternalLink className="w-3 h-3 ml-1" />
+              </a>
+            )}
+          </div>
+        </article>
+      </div>
+    </div>
+  );
+}
 
 export default function AchievementsPage() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
@@ -144,89 +290,24 @@ export default function AchievementsPage() {
 
         {/* Timeline Layout */}
         {filteredAchievements.length > 0 ? (
-          <div className="relative border-l-2 border-gray-200 ml-4 md:ml-1/2 space-y-12">
-            {filteredAchievements.map((ach, index) => {
-              const IconComp = getCategoryIcon(ach.category);
-              const isEven = index % 2 === 0;
+          <div className="relative py-4">
+            {/* Continuous Vertical Timeline Axis */}
+            <div
+              aria-hidden="true"
+              className="absolute top-0 bottom-0 left-4 md:left-1/2 md:-translate-x-1/2 w-0.5 bg-gray-200"
+            />
 
-              return (
-                <div key={ach.id} className="relative flex flex-col md:flex-row items-start md:items-center">
-                  {/* Circle Timeline Bullet */}
-                  <div className="absolute -left-3.5 top-1 md:top-auto md:left-auto md:right-auto bg-white border-4 border-gdg-blue w-6 h-6 rounded-full flex items-center justify-center elevation-1 z-10">
-                    <div className="w-1.5 h-1.5 bg-gdg-blue rounded-full" />
-                  </div>
-
-                  {/* Left Side Content (Desktop: Alternating card placement) */}
-                  <div className={`w-full md:w-1/2 pl-8 md:pl-0 md:pr-12 md:text-right ${
-                    isEven ? 'md:order-1' : 'md:order-3'
-                  }`}>
-                    {/* For layout consistency, only display in desktop alignment if even */}
-                    <div className={`${isEven ? 'block' : 'hidden md:hidden'}`}>
-                      <span className="inline-block bg-blue-50 border border-blue-200 text-gdg-blue text-[10px] font-extrabold px-3 py-0.5 rounded-full uppercase tracking-wider mb-2">
-                        {ach.year} Milestone
-                      </span>
-                      <h3 className="text-lg font-bold text-gray-900 tracking-tight">{ach.title}</h3>
-                      <p className="text-xs text-gray-500 mt-1 flex justify-start md:justify-end items-center">
-                        <Calendar className="w-3 h-3 mr-1" />
-                        Released in {ach.year}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Right Side Card Layout */}
-                  <div className={`w-full md:w-1/2 pl-8 md:pl-12 ${
-                    isEven ? 'md:order-3' : 'md:order-1'
-                  }`}>
-                    <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-150 p-6 shadow-sm hover:elevation-2 transition-material">
-                      {/* For Mobile display, render titles inside cards */}
-                      <div className={`md:hidden mb-3`}>
-                        <span className="inline-block bg-blue-50 border border-blue-200 text-gdg-blue text-[9px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
-                          {ach.year} Milestone
-                        </span>
-                        <h3 className="text-base font-bold text-gray-900">{ach.title}</h3>
-                      </div>
-
-                      {/* Desktop hidden info display if odd */}
-                      <div className={`hidden md:block ${!isEven ? 'mb-3' : 'hidden'}`}>
-                        <span className="inline-block bg-blue-50 border border-blue-200 text-gdg-blue text-[9px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
-                          {ach.year} Milestone
-                        </span>
-                        <h3 className="text-base font-bold text-gray-900">{ach.title}</h3>
-                      </div>
-
-                      <p className="text-xs text-gray-600 leading-relaxed mb-4">{ach.description}</p>
-                      
-                      <div className="flex flex-wrap gap-1.5 mb-4">
-                        {ach.student_names.map((name, i) => (
-                          <span key={i} className="bg-gray-150 px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-gray-600">
-                            {name}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                        <span className={`inline-flex items-center border px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${getCategoryColor(ach.category)}`}>
-                          <IconComp className="w-3 h-3 mr-1" />
-                          {ach.category}
-                        </span>
-
-                        {ach.external_url && (
-                          <a
-                            href={ach.external_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center text-xs font-bold text-gdg-blue hover:underline"
-                          >
-                            Verify Project
-                            <ExternalLink className="w-3 h-3 ml-1" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="space-y-8 md:space-y-12">
+              {filteredAchievements.map((ach, index) => (
+                <TimelineItem
+                  key={ach.id}
+                  ach={ach}
+                  index={index}
+                  getCategoryColor={getCategoryColor}
+                  getCategoryIcon={getCategoryIcon}
+                />
+              ))}
+            </div>
           </div>
         ) : (
           <div className="text-center py-20 bg-white rounded-2xl border border-gray-150">

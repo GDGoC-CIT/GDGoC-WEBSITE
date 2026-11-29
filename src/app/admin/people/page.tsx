@@ -845,6 +845,7 @@ export default function PeopleAdminPage() {
                         <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Name</th>
                         <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Role</th>
                         <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Department / Year</th>
+                        <th scope="col" className="px-6 py-4 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Mail ID</th>
                         <th scope="col" className="px-6 py-4 text-right text-[10px] font-bold text-gray-400 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
@@ -890,6 +891,17 @@ export default function PeopleAdminPage() {
                             {/* Academic Detail */}
                             <td className="px-6 py-3.5 whitespace-nowrap text-gray-550">
                               {person.department} &bull; {person.year === 'Staff' ? 'Staff' : `Year ${person.year}`}
+                            </td>
+
+                            {/* Mail ID */}
+                            <td className="px-6 py-3.5 whitespace-nowrap text-gray-600">
+                              {person.email ? (
+                                <a href={`mailto:${person.email}`} className="hover:text-gdg-blue hover:underline">
+                                  {person.email}
+                                </a>
+                              ) : (
+                                <span className="text-gray-400">—</span>
+                              )}
                             </td>
 
                             {/* Actions */}
