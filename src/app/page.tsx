@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ReactBitsBackground from '@/components/ReactBitsBackground';
+import HeroVisual from '@/components/HeroVisual';
 import { db, Event, Achievement, GalleryItem } from '@/lib/db';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -97,89 +98,96 @@ export default function HomePage() {
       <ReactBitsBackground />
       <Header />
 
-      {/* ── Centered Hero Section (Clean & Precise) ────────────────────────── */}
-      <section className="relative z-10 py-14 sm:py-20 lg:py-24 px-6 text-center">
-        <div className="max-w-4xl mx-auto space-y-6">
-          
-          {/* Active Community Badge */}
-          <div className="inline-flex items-center gap-2 bg-green-50/90 border border-green-200/80 rounded-full px-4 py-1.5 shadow-sm">
-            <span className="relative flex w-2 h-2">
-              <span className="absolute inset-0 rounded-full bg-green-500 animate-ping opacity-75" />
-              <span className="relative w-2 h-2 rounded-full bg-green-500" />
-            </span>
-            <span className="text-xs font-bold text-green-700 tracking-wide">
-              240+ Active Developers · CIT Chapter
-            </span>
-          </div>
+      {/* ── Split Hero Section (Cloudinary-inspired 2-column layout) ──────── */}
+      <section className="relative z-10 w-full px-4 sm:px-8 lg:px-14 py-10 sm:py-14 lg:py-16">
+        <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column: Branding, Heading, Tagline, Description & CTAs */}
+          <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
 
-          {/* Core Title Wordmark */}
-          <div>
-            <h1
-              className="font-display font-black leading-none tracking-tight text-gray-900"
-              style={{ fontSize: 'clamp(48px, 7vw, 84px)', letterSpacing: '-0.04em' }}
-            >
-              <span style={{ color: G.blue }}>G</span>
-              <span style={{ color: G.red }}>D</span>
-              <span style={{ color: G.yellow }}>G</span>
-              {' '}
-              <span className="text-gray-800 font-semibold" style={{ fontSize: '0.7em' }}>on Campus</span>
-              <br />
-              <span style={{ color: G.green }}>CIT</span>
-            </h1>
-            <p className="text-xs font-bold text-gray-400 tracking-widest uppercase mt-3">
-              Coimbatore Institute of Technology
+            {/* Active Community Badge */}
+            <div className="inline-flex items-center gap-2 bg-green-50/90 border border-green-200/80 rounded-full px-4 py-1.5 shadow-sm">
+              <span className="relative flex w-2 h-2">
+                <span className="absolute inset-0 rounded-full bg-green-500 animate-ping opacity-75" />
+                <span className="relative w-2 h-2 rounded-full bg-green-500" />
+              </span>
+              <span className="text-xs font-bold text-green-700 tracking-wide">
+                240+ Active Developers · CIT Chapter
+              </span>
+            </div>
+
+            {/* Core Title Wordmark */}
+            <div>
+              <h1
+                className="font-display font-black leading-none tracking-tight text-gray-900"
+                style={{ fontSize: 'clamp(44px, 6vw, 76px)', letterSpacing: '-0.04em' }}
+              >
+                <span style={{ color: G.blue }}>G</span>
+                <span style={{ color: G.red }}>D</span>
+                <span style={{ color: G.yellow }}>G</span>
+                {' '}
+                <span className="text-gray-800 font-semibold" style={{ fontSize: '0.7em' }}>on Campus</span>
+                <br />
+                <span style={{ color: G.green }}>CIT</span>
+              </h1>
+              <p className="text-xs font-bold text-gray-400 tracking-widest uppercase mt-3">
+                Coimbatore Institute of Technology
+              </p>
+            </div>
+
+            {/* Animated Tagline */}
+            <div className="h-12 flex items-center justify-center lg:justify-start">
+              <span
+                className="font-display font-black text-gray-900"
+                style={{
+                  fontSize: 'clamp(28px, 3.6vw, 40px)',
+                  letterSpacing: '-0.03em',
+                  opacity: fade ? 1 : 0,
+                  transition: 'opacity 0.18s ease',
+                }}
+              >
+                We <span style={{ color: taglineColors[idx] }}>{taglines[idx]}</span>
+              </span>
+            </div>
+
+            {/* Subtitle */}
+            <p className="text-gray-600 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              The official Google Developer Group on Campus at CIT. Build real-world projects, master modern Google technologies, and level up with peer developers.
             </p>
-          </div>
 
-          {/* Animated Tagline */}
-          <div className="h-12 flex items-center justify-center">
-            <span
-              className="font-display font-black text-gray-900"
-              style={{
-                fontSize: 'clamp(28px, 4vw, 42px)',
-                letterSpacing: '-0.03em',
-                opacity: fade ? 1 : 0,
-                transition: 'opacity 0.18s ease',
-              }}
-            >
-              We <span style={{ color: taglineColors[idx] }}>{taglines[idx]}</span>
-            </span>
-          </div>
-
-          {/* Subtitle */}
-          <p className="text-gray-600 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            The official Google Developer Group on Campus at CIT. Build real-world projects, master modern Google technologies, and level up with peer developers.
-          </p>
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-4 justify-center pt-2">
-            {user ? (
+            {/* Action Buttons */}
+            <div className="flex flex-wrap gap-4 justify-center lg:justify-start pt-2">
+              {user ? (
+                <Link
+                  href="/dashboard"
+                  className="group inline-flex items-center gap-2 px-7 py-3.5 bg-gdg-blue text-white rounded-full text-sm font-bold shadow-md shadow-blue-500/20 hover:bg-blue-700 hover:scale-105 hover:shadow-xl hover:shadow-blue-500/30 active:scale-95 transition-all duration-300"
+                >
+                  <span>Go to Dashboard</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+                </Link>
+              ) : (
+                <button
+                  onClick={() => login('viewer')}
+                  className="group inline-flex items-center gap-2 px-7 py-3.5 bg-gdg-blue text-white rounded-full text-sm font-bold shadow-md shadow-blue-500/20 hover:bg-blue-700 hover:scale-105 hover:shadow-xl hover:shadow-blue-500/30 active:scale-95 transition-all duration-300 cursor-pointer border-0"
+                >
+                  <span>Join with Google</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+                </button>
+              )}
               <Link
-                href="/dashboard"
-                className="group inline-flex items-center gap-2 px-7 py-3.5 bg-gdg-blue text-white rounded-full text-sm font-bold shadow-md shadow-blue-500/20 hover:bg-blue-700 hover:scale-105 hover:shadow-xl hover:shadow-blue-500/30 active:scale-95 transition-all duration-300"
+                href="/events"
+                className="group inline-flex items-center gap-2 px-7 py-3.5 bg-white border border-gray-200 text-gray-700 rounded-full text-sm font-semibold hover:bg-blue-50/50 hover:border-blue-300 hover:text-gdg-blue hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-300"
               >
-                <span>Go to Dashboard</span> 
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+                <Calendar className="w-4 h-4 text-gdg-blue group-hover:scale-110 transition-transform duration-200" />
+                <span>Explore Events</span>
               </Link>
-            ) : (
-              <button
-                onClick={() => login('viewer')}
-                className="group inline-flex items-center gap-2 px-7 py-3.5 bg-gdg-blue text-white rounded-full text-sm font-bold shadow-md shadow-blue-500/20 hover:bg-blue-700 hover:scale-105 hover:shadow-xl hover:shadow-blue-500/30 active:scale-95 transition-all duration-300 cursor-pointer border-0"
-              >
-                <span>Join with Google</span> 
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
-              </button>
-            )}
-            <Link
-              href="/events"
-              className="group inline-flex items-center gap-2 px-7 py-3.5 bg-white border border-gray-200 text-gray-700 rounded-full text-sm font-semibold hover:bg-blue-50/50 hover:border-blue-300 hover:text-gdg-blue hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-300"
-            >
-              <Calendar className="w-4 h-4 text-gdg-blue group-hover:scale-110 transition-transform duration-200" />
-              <span>Explore Events</span>
-            </Link>
+            </div>
 
           </div>
 
+          {/* Right Column: Animated Developer-Community Illustration */}
+          <div className="lg:col-span-6">
+            <HeroVisual />
+          </div>
         </div>
       </section>
 
@@ -194,8 +202,8 @@ export default function HomePage() {
               { icon: Monitor, color: G.yellow, bg: '#FFF8E1', value: stats.techs,    label: 'Tech Domains',     sub: 'Cloud, Web, AI, Mobile' },
             ].map(({ icon: Icon, color, bg, value, label, sub }) => (
               <div key={label} className="group p-6 flex items-center justify-center space-x-4 hover:bg-gray-50/80 hover:-translate-y-0.5 transition-all duration-300 cursor-default relative overflow-hidden">
-                <div 
-                  className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-md transition-all duration-300" 
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-md transition-all duration-300"
                   style={{ background: bg }}
                 >
                   <Icon style={{ width: 22, height: 22, color }} />
@@ -228,11 +236,11 @@ export default function HomePage() {
               </h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-1">Study jams, hands-on workshops, build camps and expert sessions.</p>
             </div>
-            <Link 
-              href="/events" 
+            <Link
+              href="/events"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gdg-blue text-white text-xs sm:text-sm font-extrabold shadow-md shadow-blue-500/20 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 hover:scale-105 active:scale-95 transition-all shrink-0 cursor-pointer w-max group"
             >
-              <span>View More Events</span> 
+              <span>View More Events</span>
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
             </Link>
           </div>
@@ -248,13 +256,13 @@ export default function HomePage() {
                     className="group bg-white/85 backdrop-blur-xl rounded-2xl border border-gray-200/90 p-6 sm:p-7 shadow-xs hover:shadow-xl hover:shadow-blue-900/5 hover:-translate-y-1.5 hover:border-gray-300 transition-all duration-300 flex flex-col justify-between relative overflow-hidden"
                   >
                     {/* Top Google Color Accent Bar */}
-                    <div 
+                    <div
                       className="absolute top-0 left-0 h-1.5 w-12 group-hover:w-full transition-all duration-500 rounded-r-full group-hover:rounded-none"
                       style={{ background: accentColor }}
                     />
 
                     {/* Ambient Glow */}
-                    <div 
+                    <div
                       className="absolute -right-8 -bottom-8 w-32 h-32 rounded-full opacity-10 group-hover:opacity-25 blur-2xl transition-all duration-500 pointer-events-none"
                       style={{ background: accentColor }}
                     />
@@ -303,29 +311,29 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
             {techDomains.map(({ icon: Icon, color, bg, label, sub }) => (
-              <div 
-                key={label} 
+              <div
+                key={label}
                 className="group bg-white/85 backdrop-blur-md rounded-2xl border border-gray-200 p-5 hover:-translate-y-2 hover:shadow-xl hover:border-gray-300 transition-all duration-300 cursor-pointer relative overflow-hidden"
               >
                 {/* Top Accent Line (Matches Domain Color) */}
-                <div 
+                <div
                   className="absolute top-0 left-0 h-1.5 w-0 group-hover:w-full transition-all duration-300"
                   style={{ background: color }}
                 />
 
                 {/* Ambient Soft Glow */}
-                <div 
+                <div
                   className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full opacity-0 group-hover:opacity-20 blur-xl transition-all duration-500 pointer-events-none"
                   style={{ background: color }}
                 />
 
-                <div 
-                  className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 shadow-sm group-hover:scale-115 group-hover:-rotate-6 group-hover:shadow-md transition-all duration-300" 
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 shadow-sm group-hover:scale-115 group-hover:-rotate-6 group-hover:shadow-md transition-all duration-300"
                   style={{ background: bg }}
                 >
                   <Icon style={{ width: 20, height: 20, color }} />
                 </div>
-                
+
                 <p className="text-xs font-extrabold text-gray-900 mb-1 leading-tight group-hover:opacity-90 transition-colors">
                   {label}
                 </p>
@@ -351,17 +359,17 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3.5 justify-center">
               {user ? (
                 <Link href="/events" className="group inline-flex items-center gap-2 px-8 py-3.5 bg-white text-gray-900 rounded-full text-sm font-extrabold hover:bg-gray-50 hover:scale-105 active:scale-95 transition-all shadow-lg hover:shadow-2xl">
-                  <Calendar className="w-4 h-4 text-gdg-blue group-hover:scale-110 transition-transform" /> 
+                  <Calendar className="w-4 h-4 text-gdg-blue group-hover:scale-110 transition-transform" />
                   <span>Browse Events</span>
                 </Link>
               ) : (
                 <button onClick={() => login('viewer')} className="group inline-flex items-center gap-2 px-8 py-3.5 bg-white text-gray-900 rounded-full text-sm font-extrabold hover:bg-gray-50 hover:scale-105 active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer border-0">
-                  <span>Join with Google</span> 
+                  <span>Join with Google</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               )}
               <Link href="/events" className="group inline-flex items-center gap-2 px-8 py-3.5 bg-white/15 border border-white/30 text-white rounded-full text-sm font-semibold hover:bg-white/25 hover:scale-105 active:scale-95 transition-all">
-                <Radio className="w-4 h-4 animate-pulse group-hover:scale-110 transition-transform" /> 
+                <Radio className="w-4 h-4 animate-pulse group-hover:scale-110 transition-transform" />
                 <span>Live Sessions</span>
               </Link>
             </div>
