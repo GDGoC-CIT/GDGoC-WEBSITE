@@ -1,0 +1,211 @@
+/* Preloader overlay. Animation values match the standalone demo.
+   z-index is above the site header (z-50) and admin dialogs (z-100)
+   so the overlay actually covers the page. Keyframe names are prefixed
+   so they do not override Tailwind's pulse animation. */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  font-family: Arial, sans-serif;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.preloader.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader .loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+}
+
+.preloader .loader-symbol {
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+}
+
+.preloader .shape {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  animation: gdg-loader-wave 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  transform-origin: center;
+}
+
+.preloader .shape:nth-child(1) {
+  background: #4285f4;
+  animation-delay: 0s;
+}
+
+.preloader .shape:nth-child(2) {
+  background: #ea4335;
+  animation-delay: 0.13s;
+}
+
+.preloader .shape:nth-child(3) {
+  background: #fbbc05;
+  animation-delay: 0.26s;
+}
+
+.preloader .shape:nth-child(4) {
+  background: #34a853;
+  animation-delay: 0.39s;
+}
+
+@keyframes gdg-loader-wave {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0) scale(1);
+    border-radius: 5px;
+  }
+  45% {
+    transform: translateY(-19px) rotate(45deg) scale(1.08);
+    border-radius: 4px;
+  }
+  70% {
+    transform: translateY(2px) rotate(90deg) scale(0.92);
+    border-radius: 5px;
+  }
+}
+
+.preloader .page-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #4285f4;
+  text-transform: uppercase;
+  transition: opacity 0.2s;
+}
+
+.preloader .loading-text {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #888;
+  margin-top: -17px;
+  animation: gdg-loader-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes gdg-loader-pulse {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.preloader .loading-line {
+  width: 85px;
+  height: 3px;
+  background: #eee;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: -13px;
+}
+
+.preloader .loading-line:after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853);
+  animation: gdg-loader-progress 1.4s ease-in-out infinite;
+}
+
+@keyframes gdg-loader-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.preloader.finishing .page-name,
+.preloader.finishing .loading-text,
+.preloader.finishing .loading-line {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.preloader.finishing .loader-symbol {
+  position: static;
+}
+
+.preloader.finishing .shape {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  animation: gdg-loader-join 0.95s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.preloader.finishing .shape:nth-child(1) {
+  --start-x: -43.5px;
+  --join-x: -25px;
+}
+
+.preloader.finishing .shape:nth-child(2) {
+  --start-x: -14.5px;
+  --join-x: -8px;
+}
+
+.preloader.finishing .shape:nth-child(3) {
+  --start-x: 14.5px;
+  --join-x: 8px;
+}
+
+.preloader.finishing .shape:nth-child(4) {
+  --start-x: 43.5px;
+  --join-x: 25px;
+}
+
+@keyframes gdg-loader-join {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translateX(var(--start-x)) rotate(0) scale(1);
+    filter: blur(0);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translateX(var(--join-x)) rotate(0) scale(1.12);
+    filter: blur(0);
+  }
+  43% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translateX(var(--join-x)) rotate(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateX(calc(var(--join-x) + 65vw)) rotate(150deg) scale(0.55);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader .shape,
+  .preloader .loading-text,
+  .preloader .loading-line:after {
+    animation-duration: 3s;
+  }
+}
